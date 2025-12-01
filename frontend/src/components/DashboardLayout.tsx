@@ -47,6 +47,7 @@ const menuItems: MenuItem[] = [
   { text: 'Dashboard', icon: <DashboardIcon />, path: '/dashboard', roles: ['SuperUser', 'Doctor', 'Nurse', 'Cashier'] },
   { text: 'Patients', icon: <PeopleIcon />, path: '/patients', roles: ['SuperUser', 'Doctor', 'Nurse'] },
   { text: 'Appointments', icon: <CalendarIcon />, path: '/appointments', roles: ['SuperUser', 'Doctor', 'Nurse'] },
+  { text: 'Time Slots', icon: <CalendarIcon />, path: '/timeslots', roles: ['SuperUser'] },
   { text: 'Visits', icon: <MedicalIcon />, path: '/visits', roles: ['SuperUser', 'Doctor', 'Nurse'] },
   { text: 'Payments', icon: <PaymentIcon />, path: '/payments', roles: ['SuperUser', 'Cashier'] },
   { text: 'Reports', icon: <ReportIcon />, path: '/reports', roles: ['SuperUser'] },

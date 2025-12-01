@@ -24,6 +24,7 @@ namespace Clinic.Infrastructure.Data
         public DbSet<Attachment> Attachments { get; set; }
         public DbSet<Payment> Payments { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<DoctorTimeSlot> DoctorTimeSlots { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -212,6 +213,26 @@ namespace Clinic.Infrastructure.Data
                 
                 entity.HasIndex(e => new { e.UserId, e.Timestamp });
                 entity.HasIndex(e => e.Timestamp);
+            });
+
+            // DoctorTimeSlot configuration
+            modelBuilder.Entity<DoctorTimeSlot>(entity =>
+            {
+                entity.ToTable("DoctorTimeSlots");
+                entity.HasKey(e => e.Id);
+                
+                entity.HasOne(e => e.Doctor)
+                    .WithMany()
+                    .HasForeignKey(e => e.DoctorId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                
+                entity.Property(e => e.SlotDuration).IsRequired();
+                entity.Property(e => e.MaxAppointments).IsRequired();
+                entity.Property(e => e.Notes).HasMaxLength(1000);
+                
+                // Index to quickly find slots by doctor and date
+                entity.HasIndex(e => new { e.DoctorId, e.Date, e.IsActive });
+                entity.HasIndex(e => e.Date);
             });
         }
     }

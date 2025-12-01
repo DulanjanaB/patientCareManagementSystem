@@ -65,7 +65,8 @@ namespace Clinic.Infrastructure.Services
 
             if (date.HasValue)
             {
-                query = query.Where(a => a.AppointmentDate.Date == date.Value.Date);
+                var dateUtc = DateTime.SpecifyKind(date.Value.Date, DateTimeKind.Utc);
+                query = query.Where(a => a.AppointmentDate.Date == dateUtc);
             }
 
             var appointments = await query
@@ -92,10 +93,26 @@ namespace Clinic.Infrastructure.Services
                 throw new InvalidOperationException("Doctor not found or inactive");
             }
 
+            // Convert appointment date to UTC for PostgreSQL compatibility
+            var appointmentDateUtc = DateTime.SpecifyKind(request.AppointmentDate.Date, DateTimeKind.Utc);
+
+            // CRITICAL: Validate that appointment falls within an active time slot
+            var timeSlotExists = await _context.DoctorTimeSlots
+                .AnyAsync(ts => ts.DoctorId == request.DoctorId
+                    && ts.Date.Date == appointmentDateUtc
+                    && ts.IsActive
+                    && request.StartTime >= ts.StartTime
+                    && request.EndTime <= ts.EndTime);
+
+            if (!timeSlotExists)
+            {
+                throw new InvalidOperationException("The selected time is not available. Please choose from available time slots.");
+            }
+
             // Check for conflicting appointments
             var hasConflict = await _context.Appointments
                 .AnyAsync(a => a.DoctorId == request.DoctorId 
-                    && a.AppointmentDate.Date == request.AppointmentDate.Date
+                    && a.AppointmentDate.Date == appointmentDateUtc
                     && a.Status != "Cancelled"
                     && ((request.StartTime >= a.StartTime && request.StartTime < a.EndTime)
                         || (request.EndTime > a.StartTime && request.EndTime <= a.EndTime)
@@ -111,7 +128,7 @@ namespace Clinic.Infrastructure.Services
                 Id = Guid.NewGuid(),
                 PatientId = request.PatientId,
                 DoctorId = request.DoctorId,
-                AppointmentDate = request.AppointmentDate.Date,
+                AppointmentDate = appointmentDateUtc,
                 StartTime = request.StartTime,
                 EndTime = request.EndTime,
                 Status = "Scheduled",
@@ -139,10 +156,26 @@ namespace Clinic.Infrastructure.Services
                 || appointment.StartTime != request.StartTime 
                 || appointment.EndTime != request.EndTime)
             {
+                // Convert appointment date to UTC for PostgreSQL compatibility
+                var appointmentDateUtc = DateTime.SpecifyKind(request.AppointmentDate.Date, DateTimeKind.Utc);
+                
+                // Validate that new appointment time falls within an active time slot
+                var timeSlotExists = await _context.DoctorTimeSlots
+                    .AnyAsync(ts => ts.DoctorId == appointment.DoctorId
+                        && ts.Date.Date == appointmentDateUtc
+                        && ts.IsActive
+                        && request.StartTime >= ts.StartTime
+                        && request.EndTime <= ts.EndTime);
+
+                if (!timeSlotExists)
+                {
+                    throw new InvalidOperationException("The selected time is not available. Please choose from available time slots.");
+                }
+
                 var hasConflict = await _context.Appointments
                     .AnyAsync(a => a.Id != id
                         && a.DoctorId == appointment.DoctorId
-                        && a.AppointmentDate.Date == request.AppointmentDate.Date
+                        && a.AppointmentDate.Date == appointmentDateUtc
                         && a.Status != "Cancelled"
                         && ((request.StartTime >= a.StartTime && request.StartTime < a.EndTime)
                             || (request.EndTime > a.StartTime && request.EndTime <= a.EndTime)
@@ -154,7 +187,7 @@ namespace Clinic.Infrastructure.Services
                 }
             }
 
-            appointment.AppointmentDate = request.AppointmentDate.Date;
+            appointment.AppointmentDate = DateTime.SpecifyKind(request.AppointmentDate.Date, DateTimeKind.Utc);
             appointment.StartTime = request.StartTime;
             appointment.EndTime = request.EndTime;
             appointment.Status = request.Status;
@@ -255,7 +288,7 @@ namespace Clinic.Infrastructure.Services
 
         public async Task<List<AppointmentDto>> GetTodayAppointmentsAsync()
         {
-            var today = DateTime.Today;
+            var today = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Utc);
             var appointments = await _context.Appointments
                 .Include(a => a.Patient)
                 .Include(a => a.Doctor)
@@ -268,8 +301,8 @@ namespace Clinic.Infrastructure.Services
 
         public async Task<List<AppointmentDto>> GetUpcomingAppointmentsAsync(int days = 7)
         {
-            var startDate = DateTime.Today;
-            var endDate = startDate.AddDays(days);
+            var startDate = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Utc);
+            var endDate = DateTime.SpecifyKind(startDate.AddDays(days), DateTimeKind.Utc);
 
             var appointments = await _context.Appointments
                 .Include(a => a.Patient)
@@ -300,10 +333,12 @@ namespace Clinic.Infrastructure.Services
 
         public async Task<List<TimeSlot>> GetAvailableTimeSlotsAsync(Guid doctorId, DateTime date)
         {
+            var dateUtc = DateTime.SpecifyKind(date.Date, DateTimeKind.Utc);
+            
             // Get doctor's appointments for the date
             var appointments = await _context.Appointments
                 .Where(a => a.DoctorId == doctorId 
-                    && a.AppointmentDate.Date == date.Date 
+                    && a.AppointmentDate.Date == dateUtc 
                     && a.Status != "Cancelled")
                 .OrderBy(a => a.StartTime)
                 .ToListAsync();
@@ -350,10 +385,10 @@ namespace Clinic.Infrastructure.Services
                 .Where(ur => ur.Role.Name == "Doctor" && ur.User.IsActive)
                 .Select(ur => new
                 {
-                    Id = ur.User.Id,
-                    FirstName = ur.User.FirstName,
-                    LastName = ur.User.LastName,
-                    Email = ur.User.Email
+                    id = ur.User.Id,
+                    firstName = ur.User.FirstName,
+                    lastName = ur.User.LastName,
+                    email = ur.User.Email
                 })
                 .Cast<object>()
                 .ToListAsync();

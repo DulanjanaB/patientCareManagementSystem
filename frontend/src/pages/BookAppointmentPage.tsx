@@ -18,6 +18,7 @@ import { ArrowBack, Search } from '@mui/icons-material';
 import type { Patient, Doctor, CreateAppointmentRequest, TimeSlot } from '../types/index';
 import { patientService } from '../services/patientService';
 import { appointmentService } from '../services/appointmentService';
+import timeSlotService, { type AvailableSlot } from '../services/timeSlotService';
 
 const BookAppointmentPage: React.FC = () => {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ const BookAppointmentPage: React.FC = () => {
   
   const [patients, setPatients] = useState<Patient[]>([]);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
-  const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
+  const [availableSlots, setAvailableSlots] = useState<AvailableSlot[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
 
   const [formData, setFormData] = useState<CreateAppointmentRequest>({
@@ -77,14 +78,16 @@ const BookAppointmentPage: React.FC = () => {
 
     try {
       setLoadingSlots(true);
-      const slots = await appointmentService.getAvailableTimeSlots(
+      const slots = await timeSlotService.getAvailableSlots(
         formData.doctorId,
         formData.appointmentDate
       );
-      setTimeSlots(slots);
+      // Filter to only show available slots
+      const onlyAvailable = slots.filter(slot => slot.isAvailable);
+      setAvailableSlots(onlyAvailable);
     } catch (err) {
       console.error('Failed to load time slots:', err);
-      setTimeSlots([]);
+      setAvailableSlots([]);
     } finally {
       setLoadingSlots(false);
     }
@@ -119,7 +122,7 @@ const BookAppointmentPage: React.FC = () => {
     });
   };
 
-  const handleTimeSlotSelect = (slot: TimeSlot) => {
+  const handleTimeSlotSelect = (slot: AvailableSlot) => {
     setFormData({
       ...formData,
       startTime: slot.startTime,
@@ -247,29 +250,36 @@ const BookAppointmentPage: React.FC = () => {
               </Box>
             )}
 
-            {!loadingSlots && timeSlots.length > 0 && (
+            {!loadingSlots && availableSlots.length > 0 && (
               <Box>
                 <Typography variant="subtitle2" gutterBottom>
                   Available Time Slots
                 </Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                  Select a time slot for the appointment
+                </Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                  {timeSlots.map((slot, index) => (
+                  {availableSlots.map((slot, index) => (
                     <Button
                       key={index}
                       variant={formData.startTime === slot.startTime ? 'contained' : 'outlined'}
                       size="small"
                       onClick={() => handleTimeSlotSelect(slot)}
+                      sx={{
+                        minWidth: '120px',
+                        fontWeight: formData.startTime === slot.startTime ? 600 : 400,
+                      }}
                     >
-                      {slot.startTime} - {slot.endTime}
+                      {slot.time}
                     </Button>
                   ))}
                 </Box>
               </Box>
             )}
 
-            {!loadingSlots && formData.doctorId && formData.appointmentDate && timeSlots.length === 0 && (
+            {!loadingSlots && formData.doctorId && formData.appointmentDate && availableSlots.length === 0 && (
               <Alert severity="warning">
-                No available time slots for the selected date. Please choose another date.
+                No available time slots for the selected date. The doctor may not have set up availability for this day, or all slots are booked. Please choose another date or contact the administrator.
               </Alert>
             )}
 

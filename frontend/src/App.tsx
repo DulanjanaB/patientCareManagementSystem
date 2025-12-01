@@ -14,6 +14,7 @@ import AppointmentsPage from './pages/AppointmentsPage';
 import BookAppointmentPage from './pages/BookAppointmentPage';
 import AppointmentDetailPage from './pages/AppointmentDetailPage';
 import EditAppointmentPage from './pages/EditAppointmentPage';
+import TimeSlotsPage from './pages/TimeSlotsPage';
 
 const theme = createTheme({
   palette: {
@@ -255,6 +256,14 @@ function App() {
                 element={
                   <ProtectedRoute requiredRoles={['SuperUser', 'Nurse']}>
                     <EditAppointmentPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="timeslots"
+                element={
+                  <ProtectedRoute requiredRoles={['SuperUser']}>
+                    <TimeSlotsPage />
                   </ProtectedRoute>
                 }
               />
