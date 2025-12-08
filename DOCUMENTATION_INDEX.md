@@ -157,6 +157,110 @@ cd "d:\System Development\PatientCareManagementSystem"
 
 ---
 
+### 🚀 Deployment
+
+#### **DEPLOYMENT_GUIDE.md**
+**Purpose:** Complete production deployment manual  
+**Audience:** DevOps, system administrators  
+**Length:** ~100 pages  
+**Key Content:**
+- 6 deployment options compared (Docker, IIS, Linux, Azure, AWS, VPS)
+- Step-by-step deployment instructions for each platform
+- Docker containerization guide
+- Nginx/IIS configuration
+- Database migration procedures
+- SSL/HTTPS setup guide
+- Environment configuration
+- Security hardening
+- Backup & restore procedures
+- Monitoring & health checks
+- Troubleshooting guide
+- Production checklist
+
+#### **DOCKER_QUICK_START.md**
+**Purpose:** Fast Docker deployment  
+**Audience:** DevOps, developers  
+**Length:** ~5 pages  
+**Key Content:**
+- Prerequisites (Docker Desktop)
+- 5-minute Docker deployment
+- docker-compose commands
+- Database backup/restore with Docker
+- Common Docker troubleshooting
+- Port configuration
+
+#### **DEPLOYMENT_PACKAGE.md**
+**Purpose:** Deployment package overview  
+**Audience:** All deployment stakeholders  
+**Length:** ~15 pages  
+**Key Content:**
+- What's included in deployment package
+- 6 deployment paths explained
+- Quick start for each option
+- Security checklist before production
+- What gets deployed (containers, ports, volumes)
+- Testing deployed system
+- Database backup strategies
+- Monitoring & logging
+- Troubleshooting quick reference
+- Deployment readiness status table
+
+#### **DEPLOYMENT_CHECKLIST.md**
+**Purpose:** Pre-deployment verification  
+**Audience:** DevOps, project managers  
+**Length:** ~25 pages  
+**Key Content:**
+- 13-phase deployment checklist (300+ items)
+- Phase 1: Pre-deployment planning
+- Phase 2: Security configuration
+- Phase 3: Network & firewall
+- Phase 4: SSL/HTTPS setup
+- Phase 5-8: Platform-specific deployment (Docker/IIS/Linux/Cloud)
+- Phase 9: Database & data
+- Phase 10: Testing & verification
+- Phase 11: Monitoring & logging
+- Phase 12: Documentation & handover
+- Phase 13: Go-live
+- Sign-off template
+
+#### **Deploy-System.ps1**
+**Purpose:** Automated Docker deployment  
+**Type:** PowerShell script  
+**Usage:**
+```powershell
+cd "d:\System Development\PatientCareManagementSystem"
+.\Deploy-System.ps1 -Action deploy
+```
+**Features:**
+- Checks Docker prerequisites
+- Creates .env from template
+- Builds Docker images
+- Starts all containers (db, api, web)
+- Runs database migrations
+- Shows system status
+- Provides access URLs
+
+**Commands:**
+```powershell
+.\Deploy-System.ps1 -Action deploy    # Full deployment
+.\Deploy-System.ps1 -Action status    # Check status
+.\Deploy-System.ps1 -Action logs      # View logs
+.\Deploy-System.ps1 -Action backup    # Backup database
+.\Deploy-System.ps1 -Action restart   # Restart services
+.\Deploy-System.ps1 -Action stop      # Stop services
+.\Deploy-System.ps1 -Action clean     # Clean everything
+```
+
+#### **Docker Configuration Files**
+- **Dockerfile.backend** - Backend API containerization
+- **Dockerfile.frontend** - Frontend React app containerization
+- **docker-compose.yml** - Multi-container orchestration
+- **nginx.conf** - Reverse proxy configuration
+- **.dockerignore** - Build optimization
+- **.env.example** - Environment variables template
+
+---
+
 ## 🎓 Reading Guide by Role
 
 ### For Project Managers
@@ -205,13 +309,19 @@ cd "d:\System Development\PatientCareManagementSystem"
 ---
 
 ### For DevOps Engineers
-**Goal:** Prepare for deployment
-1. ✅ EXECUTIVE_SUMMARY.md - Security & Deployment (10 min)
-2. ✅ SYSTEM_ANALYSIS_REPORT.md - Deployment Checklist (10 min)
-3. ✅ README.md - Deployment section (10 min)
-4. ✅ Review appsettings.json and environment variables
+**Goal:** Deploy to production
+1. ✅ DEPLOYMENT_PACKAGE.md - Overview (10 min)
+2. ✅ DEPLOYMENT_CHECKLIST.md - Pre-deployment planning (20 min)
+3. ✅ Choose deployment path:
+   - **Docker:** DOCKER_QUICK_START.md (5 min) → Run Deploy-System.ps1
+   - **Windows Server:** DEPLOYMENT_GUIDE.md - IIS section (30 min)
+   - **Linux:** DEPLOYMENT_GUIDE.md - Linux section (30 min)
+   - **Cloud:** DEPLOYMENT_GUIDE.md - Azure/AWS section (45 min)
+4. ✅ DEPLOYMENT_CHECKLIST.md - Work through all phases
+5. ✅ DEPLOYMENT_GUIDE.md - SSL/HTTPS setup (20 min)
+6. ✅ DEPLOYMENT_GUIDE.md - Monitoring setup (15 min)
 
-**Total Time:** 40 minutes
+**Total Time:** 2-4 hours (depending on platform)
 
 ---
 

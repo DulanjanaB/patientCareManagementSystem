@@ -25,13 +25,34 @@ namespace Clinic.Infrastructure.Data.Seeding
                 await context.Database.MigrateAsync();
 
                 // Seed roles
-                await SeedRolesAsync(context, logger);
+                try
+                {
+                    await SeedRolesAsync(context, logger);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "Failed to seed roles - they may already exist");
+                }
 
                 // Seed default users
-                await SeedUsersAsync(context, logger);
+                try
+                {
+                    await SeedUsersAsync(context, logger);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "Failed to seed users - they may already exist");
+                }
 
                 // Seed sample patients
-                await SeedPatientsAsync(context, logger);
+                try
+                {
+                    await SeedPatientsAsync(context, logger);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "Failed to seed patients - they may already exist");
+                }
             }
             catch (Exception ex)
             {

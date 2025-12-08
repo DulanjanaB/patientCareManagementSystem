@@ -1,0 +1,23 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+WORKDIR /app
+EXPOSE 5234
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["src/Clinic.Api/Clinic.Api.csproj", "Clinic.Api/"]
+COPY ["src/Clinic.Application/Clinic.Application.csproj", "Clinic.Application/"]
+COPY ["src/Clinic.Domain/Clinic.Domain.csproj", "Clinic.Domain/"]
+COPY ["src/Clinic.Infrastructure/Clinic.Infrastructure.csproj", "Clinic.Infrastructure/"]
+RUN dotnet restore "Clinic.Api/Clinic.Api.csproj"
+COPY src/ .
+WORKDIR "/src/Clinic.Api"
+RUN dotnet build "Clinic.Api.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "Clinic.Api.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENV ASPNETCORE_URLS=http://+:5234
+ENTRYPOINT ["dotnet", "Clinic.Api.dll"]

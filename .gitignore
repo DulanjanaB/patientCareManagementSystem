@@ -89,3 +89,22 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Docker
+docker-compose.override.yml
+
+# Backups
+backups/
+*.sql
+*.sql.gz
+*.bak
+
+# SSL Certificates (if local)
+ssl/
+*.pem
+*.crt
+*.key
+
+# Uploads (if storing locally)
+uploads/
+wwwroot/uploads/

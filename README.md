@@ -469,6 +469,63 @@ This project is licensed under the MIT License.
 
 ---
 
+## 🚀 Deployment
+
+### Quick Deployment with Docker (Recommended)
+
+```powershell
+# 1. Clone repository
+git clone https://github.com/DulanjanaB/patientCareManagementSystem.git
+cd patientCareManagementSystem
+
+# 2. Configure environment
+copy .env.example .env
+# Edit .env and set DB_PASSWORD and JWT_SECRET
+
+# 3. Deploy with automated script
+.\Deploy-System.ps1 -Action deploy
+
+# OR manually with docker-compose
+docker-compose up -d --build
+docker-compose exec backend dotnet ef database update
+```
+
+**Access:** http://localhost (Frontend) | http://localhost:5234 (API)
+
+### Other Deployment Options
+
+📖 **Full deployment guides available:**
+- **[DOCKER_QUICK_START.md](DOCKER_QUICK_START.md)** - Docker deployment (5 minutes)
+- **[DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)** - Complete guide with:
+  - Windows Server (IIS) deployment
+  - Linux server deployment
+  - Azure App Service
+  - AWS Elastic Beanstalk
+  - SSL/HTTPS setup
+  - Production configuration
+  - Monitoring & health checks
+
+### Deployment Management
+
+```powershell
+# Check status
+.\Deploy-System.ps1 -Action status
+
+# View logs
+.\Deploy-System.ps1 -Action logs
+
+# Backup database
+.\Deploy-System.ps1 -Action backup
+
+# Restart services
+.\Deploy-System.ps1 -Action restart
+
+# Stop services
+.\Deploy-System.ps1 -Action stop
+```
+
+---
+
 ## 👥 Contributors
 
 - **AI Assistant (GitHub Copilot)** - Full-stack architecture and implementation

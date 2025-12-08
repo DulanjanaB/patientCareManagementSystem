@@ -1,0 +1,54 @@
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Documentation
+*.md
+docs/
+DOCUMENTATION_INDEX.md
+EXECUTIVE_SUMMARY.md
+QUICK_START.md
+README.md
+SYSTEM_ANALYSIS_REPORT.md
+TESTING_CHECKLIST.md
+UI_UX_ENHANCEMENTS.md
+VISUAL_GUIDE.md
+DEPLOYMENT_GUIDE.md
+
+# Build artifacts
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# Node modules
+**/node_modules/
+**/dist/
+**/.vite/
+
+# IDE
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db

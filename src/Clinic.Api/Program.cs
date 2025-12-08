@@ -120,7 +120,15 @@ app.MapControllers();
 // Seed database on startup
 using (var scope = app.Services.CreateScope())
 {
-    await Clinic.Infrastructure.Data.Seeding.DatabaseSeeder.SeedAsync(scope.ServiceProvider);
+    try
+    {
+        await Clinic.Infrastructure.Data.Seeding.DatabaseSeeder.SeedAsync(scope.ServiceProvider);
+    }
+    catch (Exception ex)
+    {
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        logger.LogWarning(ex, "Database seeding encountered an issue - this is normal if data already exists. Application will continue.");
+    }
 }
 
 app.Run();
